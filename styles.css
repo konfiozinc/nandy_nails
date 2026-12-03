@@ -333,7 +333,9 @@ a { color: inherit; }
   transition: transform .2s ease, opacity .2s ease;
 }
 .cart-float.is-hidden { opacity: 0; pointer-events: none; transform: translateY(10px); }
-@media (min-width: 900px) { .cart-float { right: 24px; bottom: 24px; } }
+/* El carrito flotante mantiene su altura en escritorio: la barra inferior ahora
+   también se ve ahí y no deben montarse uno sobre otro. */
+@media (min-width: 900px) { .cart-float { right: 24px; } }
 
 /* Con el carrito abierto no se muestran los flotantes: así no tapan nada */
 body.con-drawer .cart-float, body.con-drawer .wa-float { opacity: 0; pointer-events: none; transform: translateY(12px); }
@@ -365,6 +367,12 @@ body.con-drawer .cart-float, body.con-drawer .wa-float { opacity: 0; pointer-eve
 .footer__marca { color: #fffaf3; opacity: .85; font-size: .85rem; margin: 8px 0 0; }
 .footer__marca a { color: var(--rosa); font-weight: 600; text-decoration: none; border-bottom: 1px dashed rgba(255,182,193,.5); }
 .footer__marca a:hover, .footer__marca a:focus { color: var(--rojo); border-bottom-color: var(--rojo); }
+/* Enlace legal del pie. Antes usaba color:inherit y heredaba el marrón del
+   texto general, que sobre el fondo marrón oscuro del pie quedaba casi
+   invisible. Ahora lleva color propio y contraste alto. */
+.footer__politicas { margin: 18px 0 0; font-size: .85rem; }
+.footer__politicas a { color: #fffaf3; opacity: .9; text-decoration: underline; }
+.footer__politicas a:hover, .footer__politicas a:focus { color: #fff; opacity: 1; }
 
 /* ---- Barra inferior (solo móvil) ---- */
 .tabbar {
@@ -384,7 +392,10 @@ body.con-drawer .cart-float, body.con-drawer .wa-float { opacity: 0; pointer-eve
 }
 .tabbar a.activo, .tabbar a:hover { color: var(--rojo-osc); }
 .tabbar svg.tabbar__ico { width: 22px; height: 22px; }
-@media (min-width: 900px) { .tabbar { display: none; } main { padding-bottom: 40px; } }
+/* En escritorio la barra también se muestra: es donde se revisa el sitio, y
+   ocultarla dejaba el acceso a WhatsApp sin barra. Va centrada al ancho de la
+   columna, igual que el resto de la página, y se reserva su espacio. */
+@media (min-width: 900px) { main { padding-bottom: 96px; } }
 
 /* ============================================================
    SCROLL REVEAL (estándar SAMEM)
@@ -405,19 +416,9 @@ body.con-drawer .cart-float, body.con-drawer .wa-float { opacity: 0; pointer-eve
   .js [data-revelar] { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
 
-/* ---- Botón flotante de WhatsApp ---- */
-.wa-float {
-  position: fixed; right: 16px; z-index: 50;
-  bottom: calc(142px + env(safe-area-inset-bottom, 0px));
-  width: 56px; height: 56px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  background: #128c7e; color: #fff; text-decoration: none;
-  transition: opacity .25s ease, transform .25s ease, background .2s ease;
-}
-.wa-float .ico { width: 28px; height: 28px; }
-.wa-float:hover, .wa-float:focus-visible { background: #0f7368; transform: scale(1.06); }
-.wa-float.is-hidden { opacity: 0; pointer-events: none; transform: translateY(14px); }
-@media (min-width: 900px) { .wa-float { right: 24px; bottom: 92px; } }
+/* ---- Botón flotante de WhatsApp: RETIRADO ----
+   El acceso a WhatsApp vive ahora en el 4.º ítem de la barra inferior (estándar
+   SAMEM), así que este bloque se eliminó para no dejar CSS muerto. */
 
 /* ---- Accesibilidad: menos movimiento ---- */
 @media (prefers-reduced-motion: reduce) {
