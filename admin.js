@@ -320,6 +320,13 @@
   }
 
   function guardar() {
+    // Si se pulsa antes de que termine la carga, DOC aún es nulo y recoger()
+    // reventaría: se avisa en vez de fallar en silencio.
+    if (!DOC) {
+      estado('La carta todavía se está cargando. Espera un segundo.', 'error');
+      toast('Espera: la carta aún carga');
+      return;
+    }
     recoger();
     if (sinConexion) {
       estado('Sin conexión: no se puede publicar', 'error');
@@ -347,6 +354,7 @@
   }
 
   function descargarCopia() {
+    if (!DOC) { toast('Espera: la carta aún carga'); return; }
     recoger();
     var blob = new Blob([JSON.stringify(DOC, null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
