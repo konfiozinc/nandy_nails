@@ -338,7 +338,7 @@ a { color: inherit; }
 @media (min-width: 900px) { .cart-float { right: 24px; } }
 
 /* Con el carrito abierto no se muestran los flotantes: así no tapan nada */
-body.con-drawer .cart-float, body.con-drawer .wa-float { opacity: 0; pointer-events: none; transform: translateY(12px); }
+body.con-drawer .cart-float { opacity: 0; pointer-events: none; transform: translateY(12px); }
 
 /* ---- Toast ---- */
 .toast {
@@ -423,6 +423,6 @@ body.con-drawer .cart-float, body.con-drawer .wa-float { opacity: 0; pointer-eve
 /* ---- Accesibilidad: menos movimiento ---- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hero__bg, .wa-float, .prod { animation: none !important; transition: none !important; }
+  .hero__bg, .prod { animation: none !important; transition: none !important; }
   .prod:hover { transform: none; }
 }
