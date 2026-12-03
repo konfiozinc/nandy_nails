@@ -369,11 +369,15 @@ body.con-drawer .cart-float, body.con-drawer .wa-float { opacity: 0; pointer-eve
 /* ---- Barra inferior (solo móvil) ---- */
 .tabbar {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 20;
-  width: 100%; max-width: var(--max); display: grid; grid-template-columns: repeat(3, 1fr);
+  width: 100%; max-width: var(--max); display: grid; grid-template-columns: repeat(4, 1fr);
   background: var(--blanco); border-top: 1px solid var(--rosa-claro);
   padding: 6px 0 calc(6px + env(safe-area-inset-bottom, 0px));
   box-shadow: 0 -6px 20px -10px rgba(74,44,42,.25);
 }
+/* WhatsApp dentro de la barra (estándar SAMEM): color propio para que se
+   distinga sin añadir otra capa flotante sobre el carrito. */
+.tabbar a.tabbar__wa { color: #128c7e; }
+.tabbar a.tabbar__wa:hover, .tabbar a.tabbar__wa:focus-visible { color: #0f7368; }
 .tabbar a {
   min-height: var(--tap); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   text-decoration: none; color: var(--marron); font-size: 12px; font-weight: 600;

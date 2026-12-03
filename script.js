@@ -51,13 +51,18 @@ function normalizarProducto(p) {
   const precio = precioValido(p.precio);
   if (!id || !nombre || precio === null) return null;
   const imagen = typeof p.imagen === "string" ? p.imagen.trim() : "";
+  // Se aceptan dos orígenes: la carpeta local assets/ y Cloudinary, que es
+  // donde el panel del cliente sube las fotos (nunca Firebase Storage).
+  const imagenOk =
+    /^assets\/[\w./-]+$/.test(imagen) ||
+    /^https:\/\/res\.cloudinary\.com\/[\w./-]+$/.test(imagen);
   return {
     id,
     nombre,
     nombreCompleto: texto(p.nombreCompleto || p.nombre, 120),
     descripcion: texto(p.descripcion, 200),
     precio,
-    imagen: /^assets\/[\w./-]+$/.test(imagen) ? imagen : "",
+    imagen: imagenOk ? imagen : "",
     alergenos: Array.isArray(p.alergenos) ? p.alergenos.map((a) => texto(a, 30)).filter(Boolean) : [],
   };
 }
@@ -215,15 +220,38 @@ let carrito = [];
 let estadoPedido = "inicial"; // inicial | preparado | whatsapp | enviado
 let mensajeActual = "";
 
-async function cargarCatalogo() {
-  let json = null;
+/* Nodo de contenido vivo. Lo escribe el panel del cliente (proyecto compartido
+   `el-titi-menu`, namespace `snoopy`). Si no responde, se usa data.json. */
+const RUTA_NUBE = "https://el-titi-menu-default-rtdb.firebaseio.com/snoopy/contenido.json";
+
+/** Documento tal cual llegó (nube o data.json): sirve para los textos. */
+let CRUDO = null;
+
+async function leerNube() {
   try {
-    const res = await fetch("data.json", { cache: "no-cache" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    json = await res.json();
+    const res = await fetch(RUTA_NUBE, { cache: "no-cache" });
+    if (!res.ok) return null;
+    const j = await res.json();
+    return esObjeto(j) ? j : null;
   } catch (e) {
-    console.warn("Postres Snoopy: no se pudo leer data.json —", e.message);
+    return null; // sin red o sin permisos: se sigue con el respaldo local
   }
+}
+
+async function cargarCatalogo() {
+  // 1) Contenido vivo que edita el cliente desde su panel.
+  let json = await leerNube();
+  // 2) Respaldo local que viaja con el sitio.
+  if (!json) {
+    try {
+      const res = await fetch("data.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      json = await res.json();
+    } catch (e) {
+      console.warn("Postres Snoopy: no se pudo leer data.json —", e.message);
+    }
+  }
+  CRUDO = json;
   const v = validarCatalogo(json);
   CATALOGO = { marca: v.marca, contacto: v.contacto, redes: v.redes, productos: v.productos };
 
@@ -246,6 +274,7 @@ async function cargarCatalogo() {
 function pintar() {
   pintarRedes();
   pintarGaleria();
+  pintarTextos();
   inyectarJSONLD();
   pintarFlotantes();
   carrito = sanearCarrito(leerCarrito(), CATALOGO.productos);
@@ -364,20 +393,43 @@ function inyectarJSONLD() {
 }
 
 function pintarFlotantes() {
-  if (!$(".wa-float")) {
-    const a = document.createElement("a");
-    a.className = "wa-float";
-    a.href = CATALOGO.contacto.whatsapp ? "https://wa.me/" + CATALOGO.contacto.whatsapp : "#";
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.setAttribute("aria-label", "Contactar por WhatsApp");
-    a.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-whatsapp"></use></svg>';
-    document.body.appendChild(a);
+  // El acceso a WhatsApp vive ahora en el 4.º ítem de la barra inferior: así no
+  // se apilan capas flotantes sobre el carrito (estándar SAMEM, opción A).
+  const enlace = document.getElementById("tab-whatsapp");
+  if (enlace) {
+    enlace.href = CATALOGO.contacto.whatsapp ? "https://wa.me/" + CATALOGO.contacto.whatsapp : "#";
   }
-  const seccion = document.getElementById("pedido");
-  const a = $(".wa-float");
-  if (seccion && a && "IntersectionObserver" in window) {
-    new IntersectionObserver((es) => es.forEach((e) => a.classList.toggle("is-hidden", e.isIntersecting)), { threshold: 0.2 }).observe(seccion);
+  // Si quedara un .wa-float de una versión anterior, se retira.
+  const viejo = document.querySelector(".wa-float");
+  if (viejo) viejo.remove();
+}
+
+/* ---- textos editables (Nosotros y diferenciales) ---- */
+function pintarTextos() {
+  if (!esObjeto(CRUDO)) return;
+  const esc = (s) =>
+    String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  const n = CRUDO.nosotros;
+  if (esObjeto(n)) {
+    const card = document.querySelector("#nosotros .card");
+    if (card) {
+      const parrafos = card.querySelectorAll("p");
+      const t1 = texto(n.texto1, 500);
+      if (parrafos[0] && t1) parrafos[0].textContent = t1;
+      const cita = card.querySelector(".brand-quote");
+      const c = texto(n.cita, 100);
+      if (cita && c) cita.textContent = "«" + c + "»";
+    }
+  }
+
+  const difs = Array.isArray(CRUDO.diferenciales) ? CRUDO.diferenciales.filter(esObjeto) : [];
+  const cont = document.querySelector("#diferenciales .difs");
+  if (cont && difs.length) {
+    cont.innerHTML = difs.map((d) =>
+      '<div class="dif"><span class="dif__ico" aria-hidden="true">' + esc(d.ico) +
+      '</span><b>' + esc(d.titulo) + '</b><span>' + esc(d.texto) + '</span></div>'
+    ).join("");
   }
 }
 

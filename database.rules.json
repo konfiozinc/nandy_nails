@@ -1,0 +1,208 @@
+{
+    "rules":  {
+                  ".read":  false,
+                  ".write":  false,
+                  "_admin":  {
+                                 "$uid":  {
+                                              ".read":  "auth != null \u0026\u0026 auth.uid == $uid",
+                                              ".write":  false
+                                          }
+                             },
+                  "menu":  {
+                               "productos":  {
+                                                 ".read":  true,
+                                                 ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027"
+                                             },
+                               "promo":  {
+                                             ".read":  true,
+                                             ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027"
+                                         },
+                               "horario":  {
+                                               ".read":  true,
+                                               ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027"
+                                           },
+                               "meta":  {
+                                            ".read":  true,
+                                            "contadorPedidos":  {
+                                                                    ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027"
+                                                                },
+                                            "tiendaAbierta":  {
+                                                                  ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027",
+                                                                  ".validate":  "newData.isBoolean()"
+                                                              },
+                                            "mensajeCierre":  {
+                                                                  ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027",
+                                                                  ".validate":  "newData.isString() \u0026\u0026 newData.val().length \u003c= 300"
+                                                              }
+                                        },
+                               "reseñas":  {
+                                               ".read":  true,
+                                               "$resena":  {
+                                                               ".write":  "!data.exists() \u0026\u0026 newData.hasChildren([\u0027texto\u0027]) \u0026\u0026 newData.child(\u0027texto\u0027).isString() \u0026\u0026 newData.child(\u0027texto\u0027).val().length \u003c= 600"
+                                                           }
+                                           },
+                               "pedidos":  {
+                                               ".read":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027",
+                                               ".indexOn":  [
+                                                                "codigoConsulta"
+                                                            ],
+                                               "$pedido":  {
+                                                               ".write":  "!data.exists() \u0026\u0026 newData.hasChildren([\u0027codigoConsulta\u0027,\u0027estado\u0027])",
+                                                               "estado":  {
+                                                                              ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027",
+                                                                              ".validate":  "newData.isString() \u0026\u0026 (newData.val() == \u0027COTIZACION_PENDIENTE\u0027 || newData.val() == \u0027CONFIRMADO\u0027 || newData.val() == \u0027PREPARANDO\u0027 || newData.val() == \u0027EN_CAMINO\u0027 || newData.val() == \u0027ENTREGADO\u0027 || newData.val() == \u0027CANCELADO\u0027 || newData.val() == \u0027recibido\u0027 || newData.val() == \u0027preparando\u0027 || newData.val() == \u0027en_camino\u0027 || newData.val() == \u0027entregado\u0027 || newData.val() == \u0027cancelado\u0027)"
+                                                                          },
+                                                               "total":  {
+                                                                             ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027",
+                                                                             ".validate":  "newData.isNumber() \u0026\u0026 newData.val() \u003e= 0"
+                                                                         },
+                                                               "fechaActualizacion":  {
+                                                                                          ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027",
+                                                                                          ".validate":  "newData.isNumber() \u0026\u0026 newData.val() \u003e= 0"
+                                                                                      }
+                                                           }
+                                           },
+                               "pedidos_publico":  {
+                                                       "$codigo":  {
+                                                                       ".read":  true,
+                                                                       ".write":  "!data.exists() \u0026\u0026 newData.hasChildren([\u0027estado\u0027])",
+                                                                       ".validate":  "newData.hasChildren([\u0027estado\u0027]) \u0026\u0026 newData.child(\u0027estado\u0027).isString()",
+                                                                       "estado":  {
+                                                                                      ".validate":  "newData.isString() \u0026\u0026 newData.val().length \u003c= 20",
+                                                                                      ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027"
+                                                                                  },
+                                                                       "fecha":  {
+                                                                                     ".validate":  "newData.isString()"
+                                                                                 },
+                                                                       "total":  {
+                                                                                     ".validate":  "newData.isNumber()",
+                                                                                     ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027"
+                                                                                 }
+                                                                   }
+                                                   },
+                               "pedidos_privados":  {
+                                                        ".read":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027",
+                                                        "$pedido":  {
+                                                                        ".write":  "!data.exists() \u0026\u0026 newData.hasChildren([\u0027codigoConsulta\u0027])"
+                                                                    }
+                                                    }
+                           },
+                  "colsabor":  {
+                                   "productos":  {
+                                                     ".read":  true,
+                                                     ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027colsabor\u0027"
+                                                 },
+                                   "promo":  {
+                                                 ".read":  true,
+                                                 ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027colsabor\u0027"
+                                             },
+                                   "horario":  {
+                                                   ".read":  true,
+                                                   ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027colsabor\u0027"
+                                               },
+                                   "meta":  {
+                                                ".read":  true,
+                                                "contadorPedidos":  {
+                                                                        ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027colsabor\u0027"
+                                                                    },
+                                                "tiendaAbierta":  {
+                                                                      ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027colsabor\u0027",
+                                                                      ".validate":  "newData.isBoolean()"
+                                                                  },
+                                                "mensajeCierre":  {
+                                                                      ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027colsabor\u0027",
+                                                                      ".validate":  "newData.isString() \u0026\u0026 newData.val().length \u003c= 300"
+                                                                  }
+                                            },
+                                   "reseñas":  {
+                                                   ".read":  true,
+                                                   "$resena":  {
+                                                                   ".write":  "!data.exists() \u0026\u0026 newData.hasChildren([\u0027texto\u0027]) \u0026\u0026 newData.child(\u0027texto\u0027).isString() \u0026\u0026 newData.child(\u0027texto\u0027).val().length \u003c= 600"
+                                                               }
+                                               },
+                                   "pedidos":  {
+                                                   ".read":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027colsabor\u0027",
+                                                   ".indexOn":  [
+                                                                    "codigoConsulta"
+                                                                ],
+                                                   "$pedido":  {
+                                                                   ".write":  "!data.exists() \u0026\u0026 newData.hasChildren([\u0027codigoConsulta\u0027,\u0027estado\u0027])",
+                                                                   "estado":  {
+                                                                                  ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027colsabor\u0027",
+                                                                                  ".validate":  "newData.isString() \u0026\u0026 (newData.val() == \u0027COTIZACION_PENDIENTE\u0027 || newData.val() == \u0027CONFIRMADO\u0027 || newData.val() == \u0027PREPARANDO\u0027 || newData.val() == \u0027EN_CAMINO\u0027 || newData.val() == \u0027ENTREGADO\u0027 || newData.val() == \u0027CANCELADO\u0027 || newData.val() == \u0027recibido\u0027 || newData.val() == \u0027preparando\u0027 || newData.val() == \u0027en_camino\u0027 || newData.val() == \u0027entregado\u0027 || newData.val() == \u0027cancelado\u0027)"
+                                                                              },
+                                                                   "total":  {
+                                                                                 ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027colsabor\u0027",
+                                                                                 ".validate":  "newData.isNumber() \u0026\u0026 newData.val() \u003e= 0"
+                                                                             },
+                                                                   "fechaActualizacion":  {
+                                                                                              ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027colsabor\u0027",
+                                                                                              ".validate":  "newData.isNumber() \u0026\u0026 newData.val() \u003e= 0"
+                                                                                          }
+                                                               }
+                                               },
+                                   "pedidos_publico":  {
+                                                           "$codigo":  {
+                                                                           ".read":  true,
+                                                                           ".write":  "!data.exists() \u0026\u0026 newData.hasChildren([\u0027estado\u0027])",
+                                                                           ".validate":  "newData.hasChildren([\u0027estado\u0027]) \u0026\u0026 newData.child(\u0027estado\u0027).isString()",
+                                                                           "estado":  {
+                                                                                          ".validate":  "newData.isString() \u0026\u0026 newData.val().length \u003c= 20",
+                                                                                          ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027colsabor\u0027"
+                                                                                      },
+                                                                           "fecha":  {
+                                                                                         ".validate":  "newData.isString()"
+                                                                                     },
+                                                                           "total":  {
+                                                                                         ".validate":  "newData.isNumber()",
+                                                                                         ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027colsabor\u0027"
+                                                                                     }
+                                                                       }
+                                                       },
+                                   "pedidos_privados":  {
+                                                            ".read":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027colsabor\u0027",
+                                                            "$pedido":  {
+                                                                            ".write":  "!data.exists() \u0026\u0026 newData.hasChildren([\u0027codigoConsulta\u0027])"
+                                                                        }
+                                                        }
+                               },
+                  "menu_backup":  {
+                                      ".read":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027",
+                                      ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027titi\u0027"
+                                  },
+                  "dta-chanclas":  {
+                                       ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027dta-chanclas\u0027",
+                                       "productos":  {
+                                                         ".read":  true,
+                                                         ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027dta-chanclas\u0027"
+                                                     },
+                                       "meta":  {
+                                                    ".read":  true,
+                                                    ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027dta-chanclas\u0027"
+                                                }
+                                   },
+                  "nbc-company":  {
+                                      ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027nbc-company\u0027",
+                                      "productos":  {
+                                                        ".read":  true,
+                                                        ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027nbc-company\u0027"
+                                                    },
+                                      "meta":  {
+                                                   ".read":  true,
+                                                   ".write":  "auth != null \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027activo\u0027).val() == true \u0026\u0026 root.child(\u0027_admin\u0027).child(auth.uid).child(\u0027negocio\u0027).val() == \u0027nbc-company\u0027"
+                                               }
+                                  },
+                  "samem":  {
+                                "contenido":  {
+                                                  ".read":  true,
+                                                  ".write":  "auth != null \u0026\u0026 (auth.token.email == \u0027damoa1510@gmail.com\u0027 || auth.token.email == \u0027samemsoluciones@gmail.com\u0027)"
+                                              }
+                            },
+                  "snoopy":  {
+                                 "contenido":  {
+                                                   ".read":  true,
+                                                   ".write":  "auth != null \u0026\u0026 (auth.token.email == \u0027konfiozinc@gmail.com\u0027 || auth.token.email == \u0027damoa1510@gmail.com\u0027)"
+                                               }
+                             }
+              }
+}
