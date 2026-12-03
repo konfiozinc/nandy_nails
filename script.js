@@ -406,6 +406,20 @@ function pintarFlotantes() {
 
 /* ---- textos editables (Nosotros y diferenciales) ---- */
 function pintarTextos() {
+  // 1) Datos de marca que se VEN en la página. Sin esto el cliente cambia el
+  //    eslogan en su panel, se guarda en la base… y no ve nada cambiar (lo
+  //    detectó la prueba de punta a punta).
+  const lema = document.querySelector(".hero__lema");
+  const eslogan = texto(CATALOGO.marca.eslogan, 160);
+  if (lema && eslogan) lema.textContent = eslogan;
+
+  const subtitulo = document.querySelector(".footer__subtitulo");
+  const ciudad = texto(CATALOGO.marca.ciudad, 80);
+  if (subtitulo && ciudad) {
+    const base = subtitulo.textContent.split("·")[0].trim();
+    subtitulo.textContent = base + " · " + ciudad;
+  }
+
   if (!esObjeto(CRUDO)) return;
   const esc = (s) =>
     String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
