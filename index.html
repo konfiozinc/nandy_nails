@@ -36,6 +36,10 @@
 
   <link rel="stylesheet" href="styles.css">
 
+  <!-- Marca que hay JavaScript ANTES de pintar: el scroll reveal solo existe
+       si esta clase está puesta, así sin JS no se oculta nada. -->
+  <script>document.documentElement.classList.add('js');</script>
+
   <!-- Datos estructurados: negocio local (los productos se inyectan desde data.json vía JS) -->
   <script type="application/ld+json">
   {
@@ -90,7 +94,7 @@
       </nav>
 
       <!-- ===================== GALERÍA DE PRODUCTOS ===================== -->
-      <section class="seccion" id="sabores" aria-labelledby="t-productos">
+      <section class="seccion" id="sabores" aria-labelledby="t-productos" data-revelar>
         <h2 id="t-productos">Nuestros <span class="highlight-caramelo">sabores</span></h2>
         <p class="seccion__sub">Elige tu favorito, arma tu pedido y envíalo por WhatsApp.</p>
         <p class="aviso-catalogo" id="catalogo-aviso" role="status" aria-live="polite" hidden></p>
@@ -98,7 +102,7 @@
       </section>
 
       <!-- ===================== SOBRE NOSOTROS ===================== -->
-      <section class="seccion" id="nosotros" aria-labelledby="t-nosotros">
+      <section class="seccion" id="nosotros" aria-labelledby="t-nosotros" data-revelar>
         <div class="card">
           <h2 id="t-nosotros">Hechas con <span class="highlight-rojo">amor</span></h2>
           <p>Preparamos cada postre al momento, con fresas frescas y crema suave. Cada vaso es un regalo dulce, pensado para consentirte.</p>
@@ -107,7 +111,7 @@
       </section>
 
       <!-- ===================== DIFERENCIALES ===================== -->
-      <section class="seccion" id="diferenciales" aria-labelledby="t-dif">
+      <section class="seccion" id="diferenciales" aria-labelledby="t-dif" data-revelar>
         <h2 id="t-dif" class="sr-only">Por qué elegirnos</h2>
         <div class="difs">
           <div class="dif"><span class="dif__ico" aria-hidden="true">🍓</span><b>Fresas frescas</b><span>Seleccionadas cada día.</span></div>
@@ -118,7 +122,7 @@
       </section>
 
       <!-- ===================== PEDIDO (CTA al carrito) ===================== -->
-      <section class="seccion seccion--pedido" id="pedido" aria-labelledby="t-pedido">
+      <section class="seccion seccion--pedido" id="pedido" aria-labelledby="t-pedido" data-revelar>
         <h2 id="t-pedido">Haz tu <span class="highlight-rojo">pedido</span></h2>
         <p class="seccion__sub">Arma tu pedido aquí y envíanoslo por WhatsApp. El envío y el valor final se confirman en el chat.</p>
         <button type="button" class="btn btn--primary btn--grande" id="btn-abrir-carrito">🛒 Ver mi pedido</button>
@@ -126,7 +130,7 @@
       </section>
 
       <!-- ===================== PRIVACIDAD ===================== -->
-      <section class="seccion" id="privacidad" aria-labelledby="t-priv">
+      <section class="seccion" id="privacidad" aria-labelledby="t-priv" data-revelar>
         <div class="card card--privacidad">
           <h2 id="t-priv">Tus datos y tu <span class="highlight-rojo">privacidad</span></h2>
           <p>Para atender tu pedido te pedimos nombre, teléfono, dirección y, si quieres, notas. Esos datos viajan en el mensaje de WhatsApp que tú mismo envías al negocio: no se guardan en servidores de este sitio ni se comparten con terceros.</p>
@@ -247,5 +251,31 @@
   </svg>
 
   <script src="script.js"></script>
+
+  <!-- Scroll reveal (estándar SAMEM). Va aparte de script.js para no tocar la
+       lógica del carrito: si algo fallara aquí, la compra sigue funcionando. -->
+  <script>
+    (function () {
+      'use strict';
+      function revelar() {
+        var nodos = document.querySelectorAll('[data-revelar]');
+        if (!nodos.length) return;
+        var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // Sin movimiento o sin IntersectionObserver: todo visible de una vez.
+        if (reducir || !('IntersectionObserver' in window)) {
+          Array.prototype.forEach.call(nodos, function (n) { n.classList.add('revelado'); });
+          return;
+        }
+        var observador = new IntersectionObserver(function (entradas) {
+          entradas.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add('revelado'); observador.unobserve(e.target); }
+          });
+        }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+        Array.prototype.forEach.call(nodos, function (n) { observador.observe(n); });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', revelar);
+      else revelar();
+    })();
+  </script>
 </body>
 </html>

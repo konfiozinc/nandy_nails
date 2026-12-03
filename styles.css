@@ -382,6 +382,25 @@ body.con-drawer .cart-float, body.con-drawer .wa-float { opacity: 0; pointer-eve
 .tabbar svg.tabbar__ico { width: 22px; height: 22px; }
 @media (min-width: 900px) { .tabbar { display: none; } main { padding-bottom: 40px; } }
 
+/* ============================================================
+   SCROLL REVEAL (estándar SAMEM)
+   La clase .js la pone un script en el <head>: sin JavaScript esa clase no
+   existe y por tanto nada se oculta. La regla de «reducir movimiento» es
+   obligatoria: la media query global apaga transiciones pero NO reinicia
+   opacity ni transform, así que sin este bloque el contenido se quedaría
+   invisible para quien pide menos movimiento.
+   ============================================================ */
+.js [data-revelar] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .55s ease, transform .55s ease;
+  will-change: opacity, transform;
+}
+.js [data-revelar].revelado { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js [data-revelar] { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
 /* ---- Botón flotante de WhatsApp ---- */
 .wa-float {
   position: fixed; right: 16px; z-index: 50;
